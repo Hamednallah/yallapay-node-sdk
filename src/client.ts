@@ -1,17 +1,14 @@
 
 import axios, { AxiosInstance } from "axios";
-
-export interface YallaPayConfig {
-  apiKey: string;
-  baseURL?: string;
-}
+import { YallaPayConfig } from "./types";
 
 export class YallaPayClient {
   private http: AxiosInstance;
 
   constructor(config: YallaPayConfig) {
     this.http = axios.create({
-      baseURL: config.baseURL || "https://api.yallapaysudan.com",
+      baseURL: config.baseURL || "https://gateway.yallapaysudan.com/api/v1/gateway",
+      timeout: config.timeout || 30000,
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         "Content-Type": "application/json"
@@ -19,7 +16,8 @@ export class YallaPayClient {
     });
   }
 
-  get client() {
-    return this.http;
+  async post(url: string, data?: any) {
+    const response = await this.http.post(url, data);
+    return response;
   }
 }

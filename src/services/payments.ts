@@ -1,16 +1,28 @@
 
 import { YallaPayClient } from "../client";
+import {
+  PaymentLinkParams,
+  PaymentLinkResponse,
+  SubscriptionPaymentLinkParams,
+  PaymentStatusParams,
+  PaymentStatusResponse
+} from "../types";
 
 export class PaymentsService {
   constructor(private client: YallaPayClient) {}
 
-  async createPayment(data: any) {
-    const res = await this.client.client.post("/payments", data);
+  async createPaymentLink(params: PaymentLinkParams): Promise<PaymentLinkResponse> {
+    const res = await this.client.post("/generatePaymentLink", params);
     return res.data;
   }
 
-  async getPayment(id: string) {
-    const res = await this.client.client.get(`/payments/${id}`);
+  async createSubscriptionPaymentLink(params: SubscriptionPaymentLinkParams): Promise<PaymentLinkResponse> {
+    const res = await this.client.post("/generateSubscriptionPaymentLink", params);
+    return res.data;
+  }
+
+  async getPaymentStatus(params: PaymentStatusParams): Promise<PaymentStatusResponse> {
+    const res = await this.client['http'].post("/getPaymentStatus", params);
     return res.data;
   }
 }
