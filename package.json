@@ -1,0 +1,26 @@
+
+{
+  "name": "@yallapay/sudan-sdk",
+  "version": "1.0.0",
+  "description": "Official YallaPay Sudan SDK for Node.js",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts",
+    "dev": "tsup src/index.ts --watch",
+    "lint": "echo \"Add ESLint here\"",
+    "test": "echo \"Add tests here\""
+  },
+  "keywords": ["payments", "yallapay", "sudan", "sdk"],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}

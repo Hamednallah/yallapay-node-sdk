@@ -1,0 +1,16 @@
+
+🚀 Just Built: YallaPay Sudan SDK (Node.js)
+
+I’ve developed a production-ready Node.js SDK for integrating with YallaPay Sudan.
+
+✨ Features:
+- Clean architecture
+- TypeScript support
+- Modular services
+- Ready for enterprise use
+
+This SDK simplifies payment integrations and is designed with scalability and developer experience in mind.
+
+Next step: Java SDK 🔥
+
+#NodeJS #FinTech #SDK #OpenSource #Engineering
