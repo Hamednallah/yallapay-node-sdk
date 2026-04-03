@@ -1,6 +1,7 @@
 
 import axios, { AxiosInstance, AxiosResponse } from "axios";
-import { YallaPayConfig, YallaPayError, AuthenticationError, RateLimitError } from "./types";
+import { YallaPayConfig, YallaPayError, AuthenticationError, RateLimitError, WebhookEvent } from "./types";
+import crypto from "crypto";
 
 export class YallaPayClient {
   private http: AxiosInstance;
@@ -57,5 +58,46 @@ export class YallaPayClient {
 
   async post(url: string, data?: any) {
     return this.http.post(url, data);
+  }
+
+  /**
+   * Verify webhook signature from YallaPay
+   * @param rawBody Raw request body as Buffer
+   * @param signature YallaPay-Signature header value
+   * @param secret Webhook secret key from dashboard
+   * @param toleranceMs Timestamp tolerance in milliseconds (default 5 minutes)
+   * @returns true if valid
+   */
+  verifyWebhook(rawBody: Buffer, signature: string, timestamp: string, secret: string, toleranceMs: number = 300000): boolean {
+    try {
+      // Verify timestamp is recent
+      const now = Date.now();
+      const eventTime = parseInt(timestamp);
+      if (Math.abs(now - eventTime) > toleranceMs) {
+        return false;
+      }
+
+      // Verify HMAC-SHA256 signature
+      const expectedSignature = crypto
+        .createHmac('sha256', secret)
+        .update(rawBody)
+        .digest('hex');
+
+      return crypto.timingSafeEqual(
+        Buffer.from(signature, 'hex'),
+        Buffer.from(expectedSignature, 'hex')
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Parse webhook payload
+   * @param rawBody Raw request body as string
+   * @returns Parsed WebhookEvent
+   */
+  parseWebhook(rawBody: string): WebhookEvent {
+    return JSON.parse(rawBody);
   }
 }
