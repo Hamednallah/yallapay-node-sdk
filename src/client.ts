@@ -1,28 +1,33 @@
-
-import axios, { AxiosInstance, AxiosResponse } from "axios";
-import { YallaPayConfig, YallaPayError, AuthenticationError, RateLimitError, WebhookEvent } from "./types";
-import crypto from "crypto";
+import axios, { AxiosInstance, AxiosResponse } from 'axios';
+import {
+  YallaPayConfig,
+  YallaPayError,
+  AuthenticationError,
+  RateLimitError,
+  WebhookEvent,
+} from './types';
+import crypto from 'crypto';
 
 export class YallaPayClient {
   private http: AxiosInstance;
 
   constructor(config: YallaPayConfig) {
     this.http = axios.create({
-      baseURL: config.baseURL || "https://gateway.yallapaysudan.com/api/v1/gateway",
+      baseURL: config.baseURL || 'https://gateway.yallapaysudan.com/api/v1/gateway',
       timeout: config.timeout || 30000,
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
-        "Content-Type": "application/json"
-      }
+        'Content-Type': 'application/json',
+      },
     });
 
     // Add response interceptor for error handling
     this.http.interceptors.response.use(
       (response: AxiosResponse) => {
         // Check YallaPay response code
-        if (response.data && response.data.responseCode !== "0") {
+        if (response.data && response.data.responseCode !== '0') {
           throw new YallaPayError(
-            response.data.responseMessage || "YallaPay API error",
+            response.data.responseMessage || 'YallaPay API error',
             response.status,
             response.data.responseCode
           );
@@ -35,12 +40,12 @@ export class YallaPayClient {
           const data = error.response.data;
 
           if (status === 401) {
-            throw new AuthenticationError("Invalid API key or authentication failed");
+            throw new AuthenticationError('Invalid API key or authentication failed');
           } else if (status === 429) {
-            throw new RateLimitError("Rate limit exceeded");
+            throw new RateLimitError('Rate limit exceeded');
           } else if (data && data.responseCode) {
             throw new YallaPayError(
-              data.responseMessage || "YallaPay API error",
+              data.responseMessage || 'YallaPay API error',
               status,
               data.responseCode
             );
@@ -48,7 +53,7 @@ export class YallaPayClient {
             throw new YallaPayError(`HTTP ${status}: ${error.message}`, status);
           }
         } else if (error.request) {
-          throw new YallaPayError("Network error: No response from server");
+          throw new YallaPayError('Network error: No response from server');
         } else {
           throw new YallaPayError(`Request error: ${error.message}`);
         }
@@ -56,7 +61,7 @@ export class YallaPayClient {
     );
   }
 
-  async post(url: string, data?: any) {
+  async post(url: string, data?: unknown) {
     return this.http.post(url, data);
   }
 
@@ -68,7 +73,13 @@ export class YallaPayClient {
    * @param toleranceMs Timestamp tolerance in milliseconds (default 5 minutes)
    * @returns true if valid
    */
-  verifyWebhook(rawBody: Buffer, signature: string, timestamp: string, secret: string, toleranceMs: number = 300000): boolean {
+  verifyWebhook(
+    rawBody: Buffer,
+    signature: string,
+    timestamp: string,
+    secret: string,
+    toleranceMs: number = 300000
+  ): boolean {
     try {
       // Verify timestamp is recent
       const now = Date.now();
@@ -78,10 +89,7 @@ export class YallaPayClient {
       }
 
       // Verify HMAC-SHA256 signature
-      const expectedSignature = crypto
-        .createHmac('sha256', secret)
-        .update(rawBody)
-        .digest('hex');
+      const expectedSignature = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
 
       return crypto.timingSafeEqual(
         Buffer.from(signature, 'hex'),

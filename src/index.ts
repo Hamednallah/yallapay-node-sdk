@@ -1,7 +1,6 @@
-
-import { YallaPayClient } from "./client";
-import { PaymentsService } from "./services/payments";
-import { YallaPayConfig } from "./types";
+import { YallaPayClient } from './client';
+import { PaymentsService } from './services/payments';
+import { YallaPayConfig } from './types';
 
 export class YallaPay {
   public payments: PaymentsService;
