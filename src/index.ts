@@ -3,12 +3,14 @@ import { PaymentsService } from './services/payments';
 import { YallaPayConfig } from './types';
 
 export class YallaPay {
-  public payments: PaymentsService;
+  readonly payments: PaymentsService;
 
   constructor(config: YallaPayConfig) {
-    const client = new YallaPayClient(config);
-    this.payments = new PaymentsService(client);
+    this.payments = new PaymentsService(new YallaPayClient(config));
   }
 }
 
+export { verifyWebhook, parseWebhook } from './webhook';
+export type { WebhookCheck } from './webhook';
+export * from './types';
 export default YallaPay;

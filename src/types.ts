@@ -1,17 +1,24 @@
-// API Request and Response Types for YallaPay SDK
+export interface Logger {
+  debug?(message: string, meta?: Record<string, unknown>): void;
+  warn?(message: string, meta?: Record<string, unknown>): void;
+}
 
 export interface YallaPayConfig {
   apiKey: string;
+  /** Defaults to the live gateway. */
   baseURL?: string;
+  /** Milliseconds per request, default 30000. */
   timeout?: number;
-  retries?: number;
-  mode?: 'test' | 'live';
+  /** Optional; nothing is logged without one. API keys and payment URLs are never passed to it. */
+  logger?: Logger;
 }
 
 export interface PaymentLinkParams {
+  /** Whole SDG, at least 1,000. */
   amount: number;
-  paymentSuccessfulRedirectUrl: string;
-  paymentFailedRedirectUrl: string;
+  /** Leave out to use the URL set in the YallaPay dashboard. */
+  paymentSuccessfulRedirectUrl?: string;
+  paymentFailedRedirectUrl?: string;
   clientReferenceId: string;
   description: string;
   commissionPaidByCustomer?: boolean;
@@ -20,6 +27,7 @@ export interface PaymentLinkParams {
 export interface SubscriptionConfig {
   interval: 'DAY' | 'MONTH' | 'YEAR';
   intervalCycle: number;
+  /** Leave out for a subscription without an end. */
   totalCycles?: number;
 }
 
@@ -37,13 +45,16 @@ export interface PaymentLinkResponse {
 
 export interface PaymentStatusParams {
   clientReferenceId: string;
-  transactionDate: string; // YYYY-MM-DD
+  /** YYYY-MM-DD, the day the payment link was created. */
+  transactionDate: string;
 }
+
+export type PaymentStatus = 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REVOKED' | 'EXPIRED';
 
 export interface PaymentStatusResponse {
   clientReferenceId: string;
   paymentReferenceId: string;
-  status: 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REVOKED' | 'EXPIRED';
+  status: PaymentStatus;
   amount: number;
   paymentDate: string;
   paymentTime: string;
@@ -52,18 +63,20 @@ export interface PaymentStatusResponse {
 export interface WebhookEvent {
   clientReferenceId: string;
   paymentReferenceId: string;
-  status: 'SUCCESSFUL' | 'FAILED' | 'CANCELLED';
+  /** Documented values are SUCCESSFUL, FAILED and CANCELLED; others are passed through, not rejected. */
+  status: 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | (string & {});
   timestamp: number;
 }
 
-// Error types
 export class YallaPayError extends Error {
   constructor(
     message: string,
+    /** HTTP status; 0 when YallaPay could not be reached or the answer broke off. */
     public statusCode?: number,
-    public responseCode?: string
+    public responseCode?: string,
+    options?: { cause?: unknown }
   ) {
-    super(message);
+    super(message, options);
     this.name = 'YallaPayError';
   }
 }
@@ -76,15 +89,15 @@ export class ValidationError extends YallaPayError {
 }
 
 export class AuthenticationError extends YallaPayError {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, responseCode?: string) {
+    super(message, 401, responseCode);
     this.name = 'AuthenticationError';
   }
 }
 
 export class RateLimitError extends YallaPayError {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, responseCode?: string) {
+    super(message, 429, responseCode);
     this.name = 'RateLimitError';
   }
 }

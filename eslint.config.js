@@ -14,22 +14,24 @@ export default [
       globals: {
         console: 'readonly',
         process: 'readonly',
-        Buffer: 'readonly'
-      }
+        Buffer: 'readonly',
+      },
     },
     plugins: {
       '@typescript-eslint': tseslint,
-      prettier: prettier
+      prettier: prettier,
     },
     rules: {
       ...tseslint.configs.recommended.rules,
       'prettier/prettier': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/no-explicit-any': 'error'
-    }
+      '@typescript-eslint/no-explicit-any': 'error',
+      // TypeScript already checks names; this rule does not know Node and DOM globals.
+      'no-undef': 'off',
+    },
   },
   {
-    ignores: ['dist/', 'node_modules/']
-  }
+    ignores: ['dist/', 'node_modules/'],
+  },
 ];
